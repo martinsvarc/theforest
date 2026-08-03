@@ -1,264 +1,1094 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Forest & The Tree</title>
-<meta name="theme-color" content="#0A0C10">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,200;0,300;0,400;0,500;1,200;1,300;1,400&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-body{background:#0A0C10;color:#9E9A91;font-family:'Crimson Pro',Georgia,serif;font-size:20px;line-height:2.05;-webkit-font-smoothing:antialiased}
-::selection{background:rgba(123,158,107,.18);color:#F2EEE6}
-::-webkit-scrollbar{width:2px}
-::-webkit-scrollbar-thumb{background:rgba(123,158,107,.12)}
-.w{max-width:540px;margin:0 auto;padding:0 28px}
-.hero{min-height:100vh;display:grid;place-items:center}
-.hero h1{font-weight:200;font-size:clamp(2.4rem,7vw,4rem);line-height:1.1;letter-spacing:-.03em;color:#E6E2DA;text-align:center;opacity:0;animation:up 1.4s ease .3s forwards}
-.hero h1 em{font-style:italic;font-weight:300;color:#7B9E6B}
-.p{padding:36px 0;opacity:0;transform:translateY(14px);transition:opacity 1.2s ease,transform 1.2s ease}
-.p.v{opacity:1;transform:none}
-p{margin:0 0 22px}
-p:last-child{margin:0}
-p em{font-style:normal;color:#7B9E6B}
-p i{color:#C8C4BB;font-style:italic}
-.breath{height:50px}
-.dot{width:3px;height:3px;border-radius:50%;background:rgba(123,158,107,.2);margin:0 auto}
-footer{padding:80px 28px;text-align:center}
-footer p{font-size:13px;color:#252320;margin:0}
-@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-</style>
+<script src="./support.js"></script>
 </head>
 <body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,200;0,300;0,400;1,200;1,300;1,400&family=JetBrains+Mono:wght@300;400&family=Outfit:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#0A0C10}
+html{scroll-behavior:smooth}
+body{-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:#7B9E6B;text-decoration:none}
+a:hover{color:#A8C795}
+::selection{background:rgba(123,158,107,.2);color:#F2EEE6}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#0A0C10}
+::-webkit-scrollbar-thumb{background:rgba(123,158,107,.3);border-radius:3px}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes seedBreath{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:1;transform:scale(1.25)}}
+@keyframes cue{0%{opacity:0;transform:translateY(-10px)}40%{opacity:1}100%{opacity:0;transform:translateY(28px)}}
+@keyframes hintFade{0%,100%{opacity:.32}50%{opacity:.85}}
+</style>
+</helmet>
+<div ref="{{ rootRef }}" style="position:relative;background:#0A0C10;font-family:'Crimson Pro',Georgia,serif;font-size:20px;line-height:1.95;color:#9E9A91;overflow-x:hidden">
 
-<div class="hero">
-<h1>The Forest<br><em>& The Tree</em></h1>
+<canvas ref="{{ bgRef }}" style="position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none"></canvas>
+<div style="position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.035;background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.85%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E')"></div>
+<div style="position:fixed;top:0;left:0;right:0;height:1px;z-index:30;pointer-events:none;background:#171A21"></div>
+<div ref="{{ progressRef }}" style="position:fixed;top:0;left:0;right:0;height:1px;z-index:31;pointer-events:none;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,rgba(123,158,107,0),#7B9E6B)"></div>
+
+<section data-screen-label="Hero" style="position:relative;min-height:100vh;display:grid;place-items:center;padding:110px 24px 90px;overflow:hidden">
+<canvas ref="{{ heroRef }}" style="position:absolute;inset:0;width:100%;height:100%;z-index:1"></canvas>
+<div style="position:absolute;left:0;right:0;bottom:0;height:46%;z-index:2;background:linear-gradient(rgba(10,12,16,0),rgba(10,12,16,.86) 58%,#0A0C10)"></div>
+<div style="position:relative;z-index:3;max-width:760px;text-align:center">
+<div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.42em;text-transform:uppercase;color:#6A665C;margin-bottom:30px;opacity:0;animation:riseIn 1s ease .35s forwards">One organism</div>
+<h1 style="font-family:'Outfit',sans-serif;font-weight:200;font-size:clamp(2.6rem,7vw,5.2rem);line-height:1.06;letter-spacing:-.03em;color:#EDE9E1;margin:0 0 28px;opacity:0;animation:rise 1.4s cubic-bezier(.22,.61,.36,1) .6s forwards">The Forest<br><em style="font-style:italic;font-weight:200;color:#7B9E6B;text-shadow:0 0 70px rgba(123,158,107,.4)">&amp; The Tree</em></h1>
+<p style="max-width:430px;margin:0 auto;font-size:17px;line-height:1.95;color:#7C7870;opacity:0;animation:riseIn 1.2s ease 1.1s forwards">A thousand separate trees. One body underground. Everything below is what happens when you notice.</p>
+<div style="position:relative;width:1px;height:74px;margin:54px auto 0;background:linear-gradient(rgba(123,158,107,.5),rgba(123,158,107,0));opacity:0;animation:riseIn 1s ease 1.5s forwards">
+<div style="position:absolute;top:0;left:-1.5px;width:4px;height:4px;border-radius:50%;background:#7B9E6B;animation:cue 3.4s ease-in-out 2s infinite"></div>
+</div>
+</div>
+</section>
+
+<section data-screen-label="01 The root system" style="position:relative;z-index:2;max-width:680px;margin:0 auto;padding:120px 28px 40px">
+<div data-reveal="0" data-label style="display:flex;align-items:center;gap:14px;margin-bottom:28px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;color:#7B9E6B">01</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#6A665C">The root system</span>
+<span style="flex:1;height:1px;background:linear-gradient(90deg,#23262E,rgba(35,38,46,0))"></span>
+</div>
+<div data-reveal=".04">
+<p style="margin:0 0 24px;text-wrap:pretty">An oak forest looks like a thousand separate trees. Each trunk stands alone. Each crown catches its own light. From above, you would think they have nothing to do with each other.</p>
+<p style="margin:0;text-wrap:pretty">But underground, they share one root system. A web so vast and quiet that the forest lived its whole life without knowing it was one body. A dying tree sends its last sugar to the trees beside it. A mother tree recognises her own seedlings in the dark soil and feeds them more than the rest. When one tree is attacked, it sends a chemical through the roots, and trees on the other side of the forest raise their defences before the danger arrives.</p>
+</div>
+</section>
+
+<section style="position:relative;z-index:2;max-width:760px;margin:0 auto;padding:20px 28px 30px">
+<div data-reveal=".04" style="position:relative;text-align:center;padding:56px 0">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse 50% 60% at 50% 50%,rgba(123,158,107,.08),rgba(10,12,16,0) 72%);pointer-events:none"></div>
+<p style="position:relative;margin:0;font-family:'Outfit',sans-serif;font-weight:200;font-size:clamp(1.4rem,3.4vw,2.05rem);line-height:1.4;letter-spacing:-.015em;color:#D8D3CA;text-wrap:pretty">It is one organism that learned to <em style="font-style:normal;color:#7B9E6B">look like many</em>.</p>
+</div>
+</section>
+
+<div data-screen-label="The network" style="position:relative;z-index:2;padding:0 24px 30px">
+<div data-reveal=".04" style="position:relative;max-width:860px;margin:0 auto">
+<div style="position:relative;border:1px solid #171A21;border-radius:4px;background:#090B0F;overflow:hidden">
+<canvas ref="{{ netRef }}" style="display:block;width:100%;height:440px;cursor:pointer"></canvas>
+<div ref="{{ netHintRef }}" style="position:absolute;left:0;right:0;top:22px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:#7B9E6B;animation:hintFade 3.6s ease-in-out infinite;pointer-events:none">touch one tree</div>
+</div>
+<p style="max-width:560px;margin:20px auto 0;text-align:center;font-family:'Outfit',sans-serif;font-size:13px;font-weight:300;line-height:1.8;color:#5F5C54">Nine trees, one root system. Nothing travels above ground. Everything travels below.</p>
+</div>
 </div>
 
-<div class="w">
+<section data-screen-label="02 The field notes" style="position:relative;z-index:2;max-width:680px;margin:0 auto;padding:100px 28px 40px">
+<div data-reveal="0" data-label style="display:flex;align-items:center;gap:14px;margin-bottom:28px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;color:#7B9E6B">02</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#6A665C">The field notes</span>
+<span style="flex:1;height:1px;background:linear-gradient(90deg,#23262E,rgba(35,38,46,0))"></span>
+</div>
+<h2 data-reveal="0" style="font-family:'Outfit',sans-serif;font-weight:200;font-size:clamp(1.6rem,3.4vw,2.2rem);line-height:1.3;letter-spacing:-.02em;color:#E6E2DA;margin:0 0 46px">I didn't do anything. <em style="font-style:normal;color:#7B9E6B">I was just there.</em></h2>
+<div style="display:flex;flex-direction:column;gap:46px">
+<div data-reveal=".04" style="display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start">
+<div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;color:rgba(123,158,107,.5);padding-top:11px">i</div>
+<div>
+<p style="margin:0 0 20px;text-wrap:pretty">I was sitting on stone stairs overlooking the water, half-laying, music in my ears, doing absolutely nothing. Kids walked past and smiled at me. I hadn't said a word. A man sat down near me with a heavy face and after a few minutes something in him softened. He didn't speak. Neither did I. His shoulders dropped. His breathing changed. When he got up he looked like someone who had put something down.</p>
+<p style="margin:0;text-wrap:pretty"><em style="font-style:normal;color:#7B9E6B">I didn't do anything. I was just there.</em></p>
+</div>
+</div>
+<div data-reveal=".04" style="display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start">
+<div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;color:rgba(123,158,107,.5);padding-top:11px">ii</div>
+<div>
+<p style="margin:0;text-wrap:pretty">I walk through streets and I feel people. Their eyes tell me everything before they open their mouths. I see when the role they are playing is heavy and when the person underneath is asking to be seen.</p>
+</div>
+</div>
+<div data-reveal=".04" style="display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start">
+<div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;color:rgba(123,158,107,.5);padding-top:11px">iii</div>
+<div>
+<p style="margin:0 0 20px;text-wrap:pretty">In a small city near the coast I met a man who spoke nothing of my language. Not a single word. We stood in front of each other and I spoke to him with my hands. I pointed at my chest. I pointed at his. I made a gesture that meant one heart, one soul. His eyes changed. Something lit up behind them that had nothing to do with understanding the words.</p>
+<p style="margin:0;text-wrap:pretty">There is a language underneath all languages. <em style="font-style:normal;color:#7B9E6B">It does not need a mouth.</em></p>
+</div>
+</div>
+<div data-reveal=".04" style="display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start">
+<div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;color:rgba(123,158,107,.5);padding-top:11px">iv</div>
+<div>
+<p style="margin:0 0 20px;text-wrap:pretty">Outside a hotel a security guard threw a plastic bottle on the ground. I walked over and picked it up. He watched me. Then he picked up another. Then another. Then he started pointing at pieces of trash for me to get, encouraging me, smiling. Within minutes he had become a different person.</p>
+<p style="margin:0;text-wrap:pretty"><em style="font-style:normal;color:#7B9E6B">I just picked up a bottle.</em></p>
+</div>
+</div>
+</div>
+</section>
 
-<div class="p">
-<p>An oak forest looks like a thousand separate trees. Each trunk stands alone. Each crown catches its own light. From above, you would think they have nothing to do with each other.</p>
-<p>But underground, they share one root system. A web so vast and quiet that the forest lived its whole life without knowing it was one body. A dying tree sends its last sugar to the trees beside it. A mother tree recognises her own seedlings in the dark soil and feeds them more than the rest. When one tree is attacked, it sends a chemical through the roots, and trees on the other side of the forest raise their defences before the danger arrives.</p>
-<p><em>It is one organism that learned to look like many.</em></p>
+<section data-screen-label="03 The ocean" style="position:relative;z-index:2;max-width:680px;margin:0 auto;padding:100px 28px 40px">
+<div data-reveal="0" data-label style="display:flex;align-items:center;gap:14px;margin-bottom:28px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;color:#7B9E6B">03</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#6A665C">The ocean</span>
+<span style="flex:1;height:1px;background:linear-gradient(90deg,#23262E,rgba(35,38,46,0))"></span>
+</div>
+<div data-reveal=".04">
+<p style="margin:0 0 24px;text-wrap:pretty">I swam in the Atlantic with two boys I had never seen before. One was seventeen, the other fourteen. We had no common language. But we jumped off cliffs together and dove into water so deep I couldn't see the bottom. We climbed rocks with our bare hands and when the waves hit us we held on and laughed without knowing each other's names.</p>
+<p style="margin:0;text-wrap:pretty">We walked back to the shore and I could feel that something had changed. We had left something in the water. Not possessions. Something heavier. Fear, maybe. The weight of being separate.</p>
+</div>
+<div data-reveal=".04" style="position:relative;text-align:center;padding:60px 0 54px">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse 50% 60% at 50% 50%,rgba(123,158,107,.075),rgba(10,12,16,0) 72%);pointer-events:none"></div>
+<p style="position:relative;margin:0;font-family:'Outfit',sans-serif;font-weight:200;font-size:clamp(1.35rem,3.2vw,1.9rem);line-height:1.42;letter-spacing:-.015em;color:#D8D3CA;text-wrap:pretty">Three strangers walked into the ocean.<br><em style="font-style:normal;color:#7B9E6B">One organism walked out.</em></p>
+</div>
+<div data-reveal=".04">
+<p style="margin:0 0 24px;text-wrap:pretty">There was a dog on the street with his ribs showing, wandering through traffic, sniffing the concrete for something to eat. We caught eyes. And behind the hunger in his eyes there was something else. Something bright, something that recognised me the way I recognised him. His tail started going. He came straight to me and walked beside me to a store as though we had been doing this for years.</p>
+<p style="margin:0 0 24px;text-wrap:pretty">I bought him food and told my friend Adam to feed him from his hands.</p>
+<p style="margin:0 0 24px;text-wrap:pretty">Walking home afterwards there were no words between us. And Adam looked at me and said, <em style="font-style:normal;color:#7B9E6B">"That feels so peaceful."</em></p>
+<p style="margin:0;text-wrap:pretty">I fed a dog. And the network fed us back.</p>
+</div>
+</section>
+
+<section data-screen-label="04 What arrives" style="position:relative;z-index:2;max-width:680px;margin:0 auto;padding:100px 28px 40px">
+<div data-reveal="0" data-label style="display:flex;align-items:center;gap:14px;margin-bottom:28px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;color:#7B9E6B">04</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#6A665C">What arrives</span>
+<span style="flex:1;height:1px;background:linear-gradient(90deg,#23262E,rgba(35,38,46,0))"></span>
+</div>
+<h2 data-reveal="0" style="font-family:'Outfit',sans-serif;font-weight:200;font-size:clamp(1.6rem,3.4vw,2.2rem);line-height:1.3;letter-spacing:-.02em;color:#E6E2DA;margin:0 0 34px">I used to think this was weakness. <em style="font-style:normal;color:#7B9E6B">It is not weakness.</em></h2>
+<div data-reveal=".04">
+<p style="margin:0 0 24px;text-wrap:pretty">Feeling too much. Carrying what is not mine to carry. What comes at me travelled through the roots. It arrived wearing the face of a stranger, a situation, a feeling I did not ask for.</p>
+<p style="margin:0 0 24px;text-wrap:pretty">Someone is cold. Something hurts. The old reflex says match the energy. Send it back.</p>
+<p style="margin:0 0 24px;text-wrap:pretty">But if I send anger into the soil it does not stop. It keeps moving into ground that was clean a moment ago.</p>
+<p style="margin:0;text-wrap:pretty">I can feel what arrives and choose what leaves.</p>
+</div>
+<div data-reveal=".04" style="position:relative;text-align:center;padding:60px 0 54px">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse 50% 60% at 50% 50%,rgba(123,158,107,.075),rgba(10,12,16,0) 72%);pointer-events:none"></div>
+<p style="position:relative;margin:0;font-family:'Outfit',sans-serif;font-weight:200;font-size:clamp(1.35rem,3.2vw,1.9rem);line-height:1.42;letter-spacing:-.015em;color:#D8D3CA">The forest grows <em style="font-style:normal;color:#7B9E6B">whatever I plant</em>.</p>
+</div>
+<div data-reveal=".04">
+<p style="margin:0 0 24px;text-wrap:pretty">The mind draws fences. This is me. That is them. Borders so convincing I forget they are made of thought and nothing else.</p>
+<p style="margin:0;text-wrap:pretty">But roots do not listen to fences.</p>
+</div>
+<p data-reveal=".04" style="margin:44px 0 0;font-family:'Outfit',sans-serif;font-weight:300;font-size:17px;line-height:1.7;letter-spacing:.01em;color:#7B9E6B;text-wrap:pretty">The mind calls it loneliness. The roots call it forgetting.</p>
+</section>
+
+<section data-screen-label="05 Still a tree" style="position:relative;z-index:2;max-width:680px;margin:0 auto;padding:100px 28px 40px">
+<div data-reveal="0" data-label style="display:flex;align-items:center;gap:14px;margin-bottom:28px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;color:#7B9E6B">05</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#6A665C">Still a tree</span>
+<span style="flex:1;height:1px;background:linear-gradient(90deg,#23262E,rgba(35,38,46,0))"></span>
+</div>
+<div data-reveal=".04">
+<p style="margin:0 0 24px;text-wrap:pretty">The tree that discovers its roots go deeper does not lose its trunk. It still catches its own sunlight. It still grows in its own direction. It still drops its leaves when the season says so.</p>
+<p style="margin:0;text-wrap:pretty">It just discovers that the water it has been drinking was shared. That the warning it received came from a tree it has never seen. That the leaf it dropped in autumn fed a sapling it will never meet.</p>
+</div>
+<div data-reveal=".04" style="position:relative;text-align:center;padding:60px 0 54px">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse 50% 60% at 50% 50%,rgba(123,158,107,.075),rgba(10,12,16,0) 72%);pointer-events:none"></div>
+<p style="position:relative;margin:0;font-family:'Outfit',sans-serif;font-weight:200;font-size:clamp(1.35rem,3.2vw,1.9rem);line-height:1.42;letter-spacing:-.015em;color:#D8D3CA;text-wrap:pretty">I do not stop being me.<br><em style="font-style:normal;color:#7B9E6B">I just discover I was never only me.</em></p>
+</div>
+<p data-reveal=".04" style="margin:0;text-wrap:pretty">When they took everything from me, I stayed the same. I smiled without any cash in my pockets. My mind was peaceful. Nothing was missing. Because what I thought I had lost was only leaves. <em style="font-style:normal;color:#7B9E6B">And the roots were still there.</em></p>
+</section>
+
+<section data-screen-label="06 The first root" style="position:relative;z-index:2;max-width:680px;margin:0 auto;padding:100px 28px 40px">
+<div data-reveal="0" data-label style="display:flex;align-items:center;gap:14px;margin-bottom:28px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;color:#7B9E6B">06</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#6A665C">The first root</span>
+<span style="flex:1;height:1px;background:linear-gradient(90deg,#23262E,rgba(35,38,46,0))"></span>
+</div>
+<div data-reveal=".04">
+<p style="margin:0 0 24px;text-wrap:pretty">My mother heals people with her hands. She collects herbs from the fields around her house and makes oils that she gives to anyone who asks. A man came to her once who could not work because of the pain in his legs. She gave him a small jar. Seven days later he was on the roof of a house, finishing a job he had abandoned months before.</p>
+<p style="margin:0 0 24px;text-wrap:pretty">She does not call it healing. She does not call it anything. She is in her garden, with her bees, doing what she has always done. Dozens of people over the years have told me, separately, that she reminds them of the Virgin Mary. She does not know they say this.</p>
+<p style="margin:0;font-family:'Outfit',sans-serif;font-weight:300;font-size:17px;line-height:1.7;letter-spacing:.01em;color:#7B9E6B">She was my first root. Before I knew what roots were.</p>
+</div>
+</section>
+
+<section data-screen-label="07 The light" style="position:relative;z-index:2;max-width:680px;margin:0 auto;padding:100px 28px 30px">
+<div data-reveal="0" data-label style="display:flex;align-items:center;gap:14px;margin-bottom:28px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;color:#7B9E6B">07</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#6A665C">The light</span>
+<span style="flex:1;height:1px;background:linear-gradient(90deg,#23262E,rgba(35,38,46,0))"></span>
+</div>
+<div data-reveal=".04">
+<p style="margin:0 0 24px;text-wrap:pretty">Imagine one tree in the forest discovers a line to the sun so clear that nothing can close it. Through that line it pulls more light than it has ever held. More than its branches need. More than its trunk can store. And because it is connected to every other tree through the roots, the light flows down, into the soil, into every tree that is thirsty, into saplings that have not yet opened their first leaf, into old oaks that forgot they were ever young.</p>
+<p style="margin:0 0 24px;text-wrap:pretty">The tree grows taller. Not to be seen. <em style="font-style:normal;color:#7B9E6B">To catch more light, so more can flow down.</em></p>
+<p style="margin:0;text-wrap:pretty">It feeds the forest the way a heartbeat feeds the body. <em style="font-style:normal;color:#7B9E6B">Because the tree is the forest.</em></p>
+</div>
+</section>
+
+<div data-screen-label="Reciprocity" style="position:relative;z-index:2;padding:34px 24px 30px">
+<div data-reveal=".04" style="position:relative;max-width:860px;margin:0 auto">
+<div style="position:relative;border:1px solid #171A21;border-radius:4px;background:#090B0F;overflow:hidden">
+<canvas ref="{{ lightRef }}" style="display:block;width:100%;height:420px"></canvas>
+<div style="position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:18px;background:linear-gradient(rgba(9,11,15,0),rgba(9,11,15,.92) 55%)">
+<button data-mode="both" onClick="{{ setBoth }}" style="padding:8px 16px;border:1px solid rgba(123,158,107,.4);border-radius:3px;background:rgba(123,158,107,.1);color:#7B9E6B;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:color .25s,background .25s,border-color .25s">roots flow both ways</button>
+<button data-mode="give" onClick="{{ setGive }}" style="padding:8px 16px;border:1px solid #23262E;border-radius:3px;background:transparent;color:#5A574F;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:color .25s,background .25s,border-color .25s">only gives</button>
+</div>
+</div>
+<p ref="{{ lightCapRef }}" style="max-width:560px;margin:20px auto 0;text-align:center;font-family:'Outfit',sans-serif;font-size:13px;font-weight:300;line-height:1.8;color:#5F5C54">The tree catches the light and lets it down into the soil. What comes back up is what keeps it standing.</p>
+</div>
 </div>
 
-<div class="p">
-<div class="breath"></div>
-<div class="dot"></div>
-<div class="breath"></div>
+<section style="position:relative;z-index:2;max-width:680px;margin:0 auto;padding:40px 28px 40px">
+<div data-reveal=".04">
+<p style="margin:0 0 24px;text-wrap:pretty">But the tree that only gives and never drinks from its own roots will dry out. And when it does, every tree connected to it feels it.</p>
+<p style="margin:0 0 24px;text-wrap:pretty">The roots flow both ways.</p>
+<p style="margin:0;font-family:'Outfit',sans-serif;font-weight:300;font-size:17px;line-height:1.7;letter-spacing:.01em;color:#7B9E6B">I let the forest love me back.</p>
+</div>
+</section>
+
+<section data-screen-label="08 The neighbour" style="position:relative;z-index:2;max-width:680px;margin:0 auto;padding:100px 28px 40px">
+<div data-reveal="0" data-label style="display:flex;align-items:center;gap:14px;margin-bottom:28px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;color:#7B9E6B">08</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#6A665C">The neighbour</span>
+<span style="flex:1;height:1px;background:linear-gradient(90deg,#23262E,rgba(35,38,46,0))"></span>
+</div>
+<p data-reveal=".04" style="margin:0 0 30px;font-style:italic;font-size:22px;line-height:1.7;color:#C8C4BB">Love your neighbour as yourself.</p>
+<div data-reveal=".04">
+<p style="margin:0 0 24px;text-wrap:pretty">That was never a commandment. My neighbour is myself. Same roots. Same water. Different leaves. Same soil.</p>
+<p style="margin:0;text-wrap:pretty">When I hurt them, I feel it. When I feed them, I taste it.</p>
+</div>
+</section>
+
+<section data-screen-label="09 The father and the son" style="position:relative;z-index:2;max-width:680px;margin:0 auto;padding:100px 28px 40px">
+<div data-reveal="0" data-label style="display:flex;align-items:center;gap:14px;margin-bottom:28px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;color:#7B9E6B">09</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#6A665C">The father and the son</span>
+<span style="flex:1;height:1px;background:linear-gradient(90deg,#23262E,rgba(35,38,46,0))"></span>
+</div>
+<div data-reveal=".04">
+<p style="margin:0 0 24px;text-wrap:pretty">There was a night when I was heavy with myself. The mind was spinning and I could not find a way out of it. Then I did something I had never done before. I looked at myself with the eyes of a father looking at his son. Not with judgment. With tenderness. With the kind of love that does not need the other person to be perfect.</p>
+<p style="margin:0 0 24px;text-wrap:pretty">And the shame I had been carrying turned into courage. And the confusion became nineteen years of honest searching. And the mistakes became the only education that ever truly mattered.</p>
+<p style="margin:0 0 24px;text-wrap:pretty">Then the channel opened. Words came through that were not mine. <em style="font-style:normal;color:#7B9E6B">They came from the one behind my eyes, who had been there the whole time. Watching. Loving. Waiting for me to turn around.</em></p>
+<p style="margin:0 0 24px;text-wrap:pretty">I am the father and I am the son. Mother and father are always with me, every step of my way. I have been feeling alone, yet they have been with me all along.</p>
+<p style="margin:0;text-wrap:pretty">Now every person I meet is my son or my daughter. <em style="font-style:normal;color:#7B9E6B">Myself in a different body, with a different story, carrying the same truth.</em></p>
+</div>
+</section>
+
+<section data-screen-label="10 The meaning" style="position:relative;z-index:2;max-width:680px;margin:0 auto;padding:100px 28px 40px">
+<div data-reveal="0" data-label style="display:flex;align-items:center;gap:14px;margin-bottom:28px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;color:#7B9E6B">10</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#6A665C">The meaning</span>
+<span style="flex:1;height:1px;background:linear-gradient(90deg,#23262E,rgba(35,38,46,0))"></span>
+</div>
+<div data-reveal=".04">
+<p style="margin:0 0 24px;text-wrap:pretty">I looked everywhere for the meaning of life. In books. In silence. In success. In the emptiness that comes after success. I searched inside myself and could not find it.</p>
+<p style="margin:0 0 24px;text-wrap:pretty"><em style="font-style:normal;color:#7B9E6B">I found it when I looked at others. And it came from inside.</em></p>
+<p style="margin:0;text-wrap:pretty">The meaning was never something to find. It was something to give. And the giving did not empty me. It filled me in ways that nothing I had ever taken could.</p>
+</div>
+<div data-reveal=".04" style="position:relative;text-align:center;padding:60px 0 54px">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse 50% 60% at 50% 50%,rgba(123,158,107,.075),rgba(10,12,16,0) 72%);pointer-events:none"></div>
+<p style="position:relative;margin:0;font-family:'Outfit',sans-serif;font-weight:200;font-size:clamp(1.35rem,3.2vw,1.9rem);line-height:1.42;letter-spacing:-.015em;color:#D8D3CA;text-wrap:pretty">I take care of my world <em style="font-style:normal;color:#7B9E6B">and my world takes care of me</em>.</p>
+</div>
+<div data-reveal=".04">
+<p style="margin:0 0 24px;text-wrap:pretty">So many people had the word taken from them. So they walk carrying something they cannot name.</p>
+<p style="margin:0 0 24px;text-wrap:pretty">They did not lose it. They lost the permission.</p>
+<p style="margin:0;font-family:'Outfit',sans-serif;font-weight:300;font-size:17px;line-height:1.7;letter-spacing:.01em;color:#7B9E6B">The soil still remembers what a forest felt like.</p>
+</div>
+</section>
+
+<section data-screen-label="11 The water" style="position:relative;z-index:2;max-width:680px;margin:0 auto;padding:100px 28px 20px">
+<div data-reveal="0" data-label style="display:flex;align-items:center;gap:14px;margin-bottom:28px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;color:#7B9E6B">11</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#6A665C">The water</span>
+<span style="flex:1;height:1px;background:linear-gradient(90deg,#23262E,rgba(35,38,46,0))"></span>
+</div>
+<div data-reveal=".04">
+<p style="margin:0 0 24px;text-wrap:pretty">The roots are there. They have always been there. Since before I had a name. Since before the first breath. They do not need to be studied, or understood, or given a name.</p>
+<p style="margin:0 0 24px;text-wrap:pretty">They just need water.</p>
+<p style="margin:0;text-wrap:pretty">And water is the moment I notice. The room that changed when someone walked in. The weight that lifted when a stranger smiled at me. The tear that came and I did not know why.</p>
+</div>
+</section>
+
+<div data-screen-label="Watering" style="position:relative;z-index:2;padding:34px 24px 20px">
+<div data-reveal=".04" style="position:relative;max-width:760px;margin:0 auto">
+<div style="position:relative;border:1px solid #171A21;border-radius:4px;background:#090B0F;overflow:hidden">
+<canvas ref="{{ waterRef }}" style="display:block;width:100%;height:360px;cursor:pointer"></canvas>
+<div ref="{{ waterHintRef }}" style="position:absolute;left:0;right:0;top:20px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:#7B9E6B;animation:hintFade 3.6s ease-in-out infinite;pointer-events:none">give it water</div>
+</div>
+</div>
 </div>
 
-<div class="p">
-<p>I was sitting on stone stairs overlooking the water, half-laying, music in my ears, doing absolutely nothing. Kids walked past and smiled at me. I hadn't said a word. A man sat down near me with a heavy face and after a few minutes something in him softened. He didn't speak. Neither did I. His shoulders dropped. His breathing changed. When he got up he looked like someone who had put something down.</p>
-<p>I didn't do anything. I was just there.</p>
-</div>
+<section style="position:relative;z-index:2;max-width:680px;margin:0 auto;padding:40px 28px 0">
+<p data-reveal=".04" style="margin:0;font-family:'Outfit',sans-serif;font-weight:300;font-size:17px;line-height:1.7;letter-spacing:.01em;color:#7B9E6B;text-wrap:pretty">That tear is the water. And the roots drink it. And they grow.</p>
+</section>
 
-<div class="p">
-<p>I walk through streets and I feel people. Their eyes tell me everything before they open their mouths. I see when the role they are playing is heavy and when the person underneath is asking to be seen.</p>
+<section data-screen-label="Closing" style="position:relative;z-index:2;min-height:100vh;display:grid;place-items:center;padding:120px 28px">
+<div style="max-width:700px;text-align:center">
+<div data-reveal="0" style="width:8px;height:8px;border-radius:50%;background:#7B9E6B;margin:0 auto 48px;box-shadow:0 0 40px rgba(123,158,107,.6);animation:seedBreath 6.5s ease-in-out infinite"></div>
+<h2 data-reveal=".05" style="font-family:'Outfit',sans-serif;font-weight:200;font-size:clamp(1.9rem,4.6vw,3rem);line-height:1.26;letter-spacing:-.02em;color:#EDE9E1;margin:0 0 34px"><em style="font-style:normal;font-weight:200;color:#7B9E6B;text-shadow:0 0 60px rgba(123,158,107,.35)">The forest is not out there.</em><br>I am in it.<br>I have always been in it.</h2>
+<p data-reveal=".1" style="margin:0;font-size:17px;color:#5A574F">I just have to look down.</p>
 </div>
+</section>
 
-<div class="p">
-<div class="breath"></div>
-<div class="dot"></div>
-<div class="breath"></div>
-</div>
-
-<div class="p">
-<p>In a small city near the coast I met a man who spoke nothing of my language. Not a single word. We stood in front of each other and I spoke to him with my hands. I pointed at my chest. I pointed at his. I made a gesture that meant one heart, one soul. His eyes changed. Something lit up behind them that had nothing to do with understanding the words.</p>
-<p>There is a language underneath all languages. <em>It does not need a mouth.</em></p>
-</div>
-
-<div class="p">
-<p>Outside a hotel a security guard threw a plastic bottle on the ground. I walked over and picked it up. He watched me. Then he picked up another. Then another. Then he started pointing at pieces of trash for me to get, encouraging me, smiling. Within minutes he had become a different person.</p>
-<p>I just picked up a bottle.</p>
-</div>
-
-<div class="p">
-<div class="breath"></div>
-<div class="dot"></div>
-<div class="breath"></div>
-</div>
-
-<div class="p">
-<p>I swam in the Atlantic with two boys I had never seen before. One was seventeen, the other fourteen. We had no common language. But we jumped off cliffs together and dove into water so deep I couldn't see the bottom. We climbed rocks with our bare hands and when the waves hit us we held on and laughed without knowing each other's names.</p>
-<p>We walked back to the shore and I could feel that something had changed. We had left something in the water. Not possessions. Something heavier. Fear, maybe. The weight of being separate.</p>
-<p><em>Three strangers walked into the ocean. One organism walked out.</em></p>
-</div>
-
-<div class="p">
-<div class="breath"></div>
-<div class="dot"></div>
-<div class="breath"></div>
-</div>
-
-<div class="p">
-<p>There was a dog on the street with his ribs showing, wandering through traffic, sniffing the concrete for something to eat. We caught eyes. And behind the hunger in his eyes there was something else. Something bright, something that recognised me the way I recognised him. His tail started going. He came straight to me and walked beside me to a store as though we had been doing this for years.</p>
-<p>I bought him food and told my friend Adam to feed him from his hands.</p>
-<p>Walking home afterwards there were no words between us. And Adam looked at me and said, <em>"That feels so peaceful."</em></p>
-<p>I fed a dog. And the network fed us back.</p>
-</div>
-
-<div class="p">
-<p>I used to think this was weakness. Feeling too much. Carrying what is not mine to carry.</p>
-<p><em>It is not weakness.</em></p>
-</div>
-
-<div class="p">
-<div class="breath"></div>
-<div class="dot"></div>
-<div class="breath"></div>
-</div>
-
-<div class="p">
-<p>What comes at me travelled through the roots. It arrived wearing the face of a stranger, a situation, a feeling I did not ask for.</p>
-<p>Someone is cold. Something hurts. The old reflex says match the energy. Send it back.</p>
-<p>But if I send anger into the soil it does not stop. It keeps moving into ground that was clean a moment ago.</p>
-<p>I can feel what arrives and choose what leaves.</p>
-<p><em>The forest grows whatever I plant.</em></p>
-</div>
-
-<div class="p">
-<div class="breath"></div>
-<div class="dot"></div>
-<div class="breath"></div>
-</div>
-
-<div class="p">
-<p>The mind draws fences. This is me. That is them. Borders so convincing I forget they are made of thought and nothing else.</p>
-<p>But roots do not listen to fences.</p>
-<p><em>The mind calls it loneliness. The roots call it forgetting.</em></p>
-</div>
-
-<div class="p">
-<div class="breath"></div>
-<div class="dot"></div>
-<div class="breath"></div>
-</div>
-
-<div class="p">
-<p>The tree that discovers its roots go deeper does not lose its trunk. It still catches its own sunlight. It still grows in its own direction. It still drops its leaves when the season says so.</p>
-<p>It just discovers that the water it has been drinking was shared. That the warning it received came from a tree it has never seen. That the leaf it dropped in autumn fed a sapling it will never meet.</p>
-<p><em>I do not stop being me. I just discover I was never only me.</em></p>
-</div>
-
-<div class="p">
-<p>When they took everything from me, I stayed the same. I smiled without any cash in my pockets. My mind was peaceful. Nothing was missing. Because what I thought I had lost was only leaves. <em>And the roots were still there.</em></p>
-</div>
-
-<div class="p">
-<div class="breath"></div>
-<div class="dot"></div>
-<div class="breath"></div>
-</div>
-
-<div class="p">
-<p>My mother heals people with her hands. She collects herbs from the fields around her house and makes oils that she gives to anyone who asks. A man came to her once who could not work because of the pain in his legs. She gave him a small jar. Seven days later he was on the roof of a house, finishing a job he had abandoned months before.</p>
-<p>She does not call it healing. She does not call it anything. She is in her garden, with her bees, doing what she has always done. Dozens of people over the years have told me, separately, that she reminds them of the Virgin Mary. She does not know they say this.</p>
-<p><em>She was my first root. Before I knew what roots were.</em></p>
-</div>
-
-<div class="p">
-<div class="breath"></div>
-<div class="dot"></div>
-<div class="breath"></div>
-</div>
-
-<div class="p">
-<p>Imagine one tree in the forest discovers a line to the sun so clear that nothing can close it. Through that line it pulls more light than it has ever held. More than its branches need. More than its trunk can store. And because it is connected to every other tree through the roots, the light flows down, into the soil, into every tree that is thirsty, into saplings that have not yet opened their first leaf, into old oaks that forgot they were ever young.</p>
-<p>The tree grows taller. Not to be seen. <em>To catch more light, so more can flow down.</em></p>
-<p>It feeds the forest the way a heartbeat feeds the body. <em>Because the tree is the forest.</em></p>
-</div>
-
-<div class="p">
-<p>But the tree that only gives and never drinks from its own roots will dry out. And when it does, every tree connected to it feels it.</p>
-<p>The roots flow both ways.</p>
-<p>I let the forest love me back.</p>
-</div>
-
-<div class="p">
-<div class="breath"></div>
-<div class="dot"></div>
-<div class="breath"></div>
-</div>
-
-<div class="p">
-<p><i>Love your neighbour as yourself.</i></p>
-<p>That was never a commandment. My neighbour is myself. Same roots. Same water. Different leaves. Same soil.</p>
-<p>When I hurt them, I feel it. When I feed them, I taste it.</p>
-</div>
-
-<div class="p">
-<div class="breath"></div>
-<div class="dot"></div>
-<div class="breath"></div>
-</div>
-
-<div class="p">
-<p>There was a night when I was heavy with myself. The mind was spinning and I could not find a way out of it. Then I did something I had never done before. I looked at myself with the eyes of a father looking at his son. Not with judgment. With tenderness. With the kind of love that does not need the other person to be perfect.</p>
-<p>And the shame I had been carrying turned into courage. And the confusion became nineteen years of honest searching. And the mistakes became the only education that ever truly mattered.</p>
-<p>Then the channel opened. Words came through that were not mine. <em>They came from the one behind my eyes, who had been there the whole time. Watching. Loving. Waiting for me to turn around.</em></p>
-<p>I am the father and I am the son. Mother and father are always with me, every step of my way. I have been feeling alone, yet they have been with me all along.</p>
-<p>Now every person I meet is my son or my daughter. <em>Myself in a different body, with a different story, carrying the same truth.</em></p>
-</div>
-
-<div class="p">
-<div class="breath"></div>
-<div class="dot"></div>
-<div class="breath"></div>
-</div>
-
-<div class="p">
-<p>I looked everywhere for the meaning of life. In books. In silence. In success. In the emptiness that comes after success. I searched inside myself and could not find it.</p>
-<p><em>I found it when I looked at others. And it came from inside.</em></p>
-<p>The meaning was never something to find. It was something to give. And the giving did not empty me. It filled me in ways that nothing I had ever taken could.</p>
-<p><em>I take care of my world and my world takes care of me.</em></p>
-</div>
-
-<div class="p">
-<div class="breath"></div>
-<div class="dot"></div>
-<div class="breath"></div>
-</div>
-
-<div class="p">
-<p>So many people had the word taken from them. So they walk carrying something they cannot name.</p>
-<p>They did not lose it. They lost the permission.</p>
-<p><em>The soil still remembers what a forest felt like.</em></p>
-</div>
-
-<div class="p">
-<div class="breath"></div>
-<div class="dot"></div>
-<div class="breath"></div>
-</div>
-
-<div class="p">
-<p>The roots are there. They have always been there. Since before I had a name. Since before the first breath. They do not need to be studied, or understood, or given a name.</p>
-<p>They just need water.</p>
-<p>And water is the moment I notice. The room that changed when someone walked in. The weight that lifted when a stranger smiled at me. The tear that came and I did not know why.</p>
-<p><em>That tear is the water. And the roots drink it. And they grow.</em></p>
-</div>
-
-<div class="p" style="padding:80px 0;text-align:center">
-<p style="color:#C8C4BB;font-size:22px;line-height:1.9"><em>The forest is not out there.</em></p>
-<p style="color:#C8C4BB;font-size:22px;line-height:1.9">I am in it.</p>
-<p style="color:#C8C4BB;font-size:22px;line-height:1.9">I have always been in it.</p>
-<div class="breath"></div>
-<p style="color:#5A574F;font-size:17px">I just have to look down.</p>
-</div>
-
-</div>
-
-<footer>
-<p>Tangier, 2026.</p>
+<footer style="position:relative;z-index:2;max-width:680px;margin:0 auto;padding:60px 28px 110px;text-align:center;border-top:1px solid #14171D">
+<p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:#3A3833">Tangier, 2026</p>
 </footer>
 
-<script>
-const pp=document.querySelectorAll('.p');
-const obs=new IntersectionObserver(e=>{e.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v');obs.unobserve(e.target)}})},{threshold:.06});
-pp.forEach(el=>obs.observe(el));
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;ambience&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;full&quot;,&quot;calm&quot;,&quot;still&quot;],&quot;default&quot;:&quot;full&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;rootDensity&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:50,&quot;max&quot;:220,&quot;step&quot;:10,&quot;default&quot;:110,&quot;unit&quot;:&quot;roots&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;showLabels&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Content&quot;}}">
+const G = '123,158,107';
+
+function rnd(seed){
+  let s = seed;
+  return function(){ s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+}
+
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    this.root = React.createRef();
+    this.C = {
+      bg: React.createRef(), hero: React.createRef(), net: React.createRef(),
+      light: React.createRef(), water: React.createRef(),
+      progress: React.createRef(), netHint: React.createRef(),
+      waterHint: React.createRef(), lightCap: React.createRef()
+    };
+    this.layers = [];
+    this.mx = 0; this.my = 0;
+    this.flowBoth = true;
+    this.reserve = 1;
+    this.touched = false;
+    this.watered = false;
+  }
+
+  renderVals(){
+    return {
+      rootRef: this.root,
+      bgRef: this.C.bg, heroRef: this.C.hero, netRef: this.C.net,
+      lightRef: this.C.light, waterRef: this.C.water,
+      progressRef: this.C.progress, netHintRef: this.C.netHint,
+      waterHintRef: this.C.waterHint, lightCapRef: this.C.lightCap,
+      setBoth: () => this.setFlow(true),
+      setGive: () => this.setFlow(false)
+    };
+  }
+
+  componentDidMount(){
+    const root = this.root.current;
+    if(!root) return;
+    this.density = Math.round(this.props.rootDensity || 110);
+    this.ambience = this.props.ambience || 'full';
+    if(this.props.showLabels === false){
+      root.querySelectorAll('[data-label]').forEach(el => { el.style.display = 'none'; });
+    }
+    this.initReveal(root);
+
+    this.addLayer(this.C.bg, 'drawBg', {always: true});
+    this.addLayer(this.C.hero, 'drawHero', {});
+    this.addLayer(this.C.net, 'drawNet', {live: true});
+    this.addLayer(this.C.light, 'drawLight', {live: true});
+    this.addLayer(this.C.water, 'drawWater', {live: true});
+
+    const net = this.C.net.current;
+    if(net){
+      this.onNetTap = e => {
+        const L = this.layers.find(x => x.c === net);
+        if(!L || !L.net) return;
+        const r = net.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        let best = null, bd = 1e9;
+        for(const t of L.net.trees){
+          const d = Math.hypot(t.x - x, t.cy - y);
+          if(d < bd){ bd = d; best = t; }
+        }
+        if(best){
+          this.emit(L, best, 1);
+          best.lit = 1;
+          this.touched = true;
+          const h = this.C.netHint.current;
+          if(h) h.style.opacity = '0';
+        }
+      };
+      net.addEventListener('pointerdown', this.onNetTap);
+    }
+
+    const wa = this.C.water.current;
+    if(wa){
+      this.onWaterTap = e => {
+        const L = this.layers.find(x => x.c === wa);
+        if(!L || !L.soil) return;
+        const r = wa.getBoundingClientRect();
+        this.drop(L, e.clientX - r.left, e.clientY - r.top);
+        this.watered = true;
+        const h = this.C.waterHint.current;
+        if(h) h.style.opacity = '0';
+      };
+      wa.addEventListener('pointerdown', this.onWaterTap);
+    }
+
+    this.onScroll = () => {
+      const p = this.C.progress.current;
+      if(!p) return;
+      const d = document.documentElement;
+      const max = Math.max(1, d.scrollHeight - d.clientHeight);
+      p.style.transform = 'scaleX(' + Math.min(1, d.scrollTop / max) + ')';
+    };
+    this.onMove = e => {
+      this.mx = e.clientX / window.innerWidth - 0.5;
+      this.my = e.clientY / window.innerHeight - 0.5;
+    };
+    this.onResize = () => { this.layers.forEach(L => { L.fit = true; }); };
+    window.addEventListener('scroll', this.onScroll, {passive: true});
+    window.addEventListener('pointermove', this.onMove, {passive: true});
+    window.addEventListener('resize', this.onResize);
+    this.onScroll();
+
+    this.t0 = performance.now();
+    this.tick = this.tick.bind(this);
+    this.raf = requestAnimationFrame(this.tick);
+  }
+
+  componentWillUnmount(){
+    cancelAnimationFrame(this.raf);
+    window.removeEventListener('scroll', this.onScroll);
+    window.removeEventListener('pointermove', this.onMove);
+    window.removeEventListener('resize', this.onResize);
+    if(this.C.net.current && this.onNetTap) this.C.net.current.removeEventListener('pointerdown', this.onNetTap);
+    if(this.C.water.current && this.onWaterTap) this.C.water.current.removeEventListener('pointerdown', this.onWaterTap);
+    this.layers.forEach(L => L.io && L.io.disconnect());
+  }
+
+  setFlow(v){
+    this.flowBoth = v;
+    const root = this.root.current;
+    if(!root) return;
+    root.querySelectorAll('[data-mode]').forEach(b => {
+      const on = (b.getAttribute('data-mode') === 'both') === v;
+      b.style.color = on ? '#7B9E6B' : '#5A574F';
+      b.style.background = on ? 'rgba(123,158,107,.1)' : 'transparent';
+      b.style.borderColor = on ? 'rgba(123,158,107,.4)' : '#23262E';
+    });
+    const cap = this.C.lightCap.current;
+    if(cap) cap.textContent = v
+      ? 'The tree catches the light and lets it down into the soil. What comes back up is what keeps it standing.'
+      : 'It keeps giving. Nothing returns. Watch the crown.';
+  }
+
+  initReveal(root){
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if(!e.isIntersecting) return;
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'none';
+        obs.unobserve(e.target);
+      });
+    }, {threshold: 0.08, rootMargin: '0px 0px -6% 0px'});
+    Array.prototype.forEach.call(root.querySelectorAll('[data-reveal]'), el => {
+      const r = el.getBoundingClientRect();
+      if(r.top < window.innerHeight * 0.94) return;
+      const d = parseFloat(el.getAttribute('data-reveal')) || 0;
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(24px)';
+      el.style.transition = 'opacity 1.15s cubic-bezier(.22,.61,.36,1) ' + d + 's, transform 1.15s cubic-bezier(.22,.61,.36,1) ' + d + 's';
+      obs.observe(el);
+    });
+  }
+
+  addLayer(ref, fn, o){
+    const c = ref.current;
+    if(!c) return;
+    const L = {c: c, draw: this[fn].bind(this), fit: true, vis: !!o.always, always: !!o.always, live: !!o.live, t0: null, lt: 0, w: 0, h: 0};
+    if(!o.always){
+      L.io = new IntersectionObserver(en => { L.vis = en[0].isIntersecting; }, {rootMargin: '100px'});
+      L.io.observe(c);
+    }
+    this.layers.push(L);
+  }
+
+  fit(L){
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const r = L.c.getBoundingClientRect();
+    L.w = r.width; L.h = r.height;
+    L.c.width = Math.max(1, Math.round(r.width * dpr));
+    L.c.height = Math.max(1, Math.round(r.height * dpr));
+    L.ctx = L.c.getContext('2d');
+    L.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    L.cache = null; L.net = null; L.soil = null; L.tree = null; L.drawn = false; L.lt = 0;
+  }
+
+  tick(now){
+    this.raf = requestAnimationFrame(this.tick);
+    const t = (now - this.t0) / 1000;
+    const still = this.ambience === 'still';
+    for(let i = 0; i < this.layers.length; i++){
+      const L = this.layers[i];
+      if(!L.vis) continue;
+      if(L.fit){ this.fit(L); L.fit = false; L.t0 = t; }
+      if(L.t0 == null) L.t0 = t;
+      if(still && L.drawn && !L.live) continue;
+      if(L.w < 2 || L.h < 2){ L.fit = true; continue; }
+      const lt = still && !L.live ? 6 : t - L.t0;
+      const dt = Math.min(0.05, Math.max(0, lt - L.lt));
+      L.lt = lt;
+      L.draw(L.ctx, L.w, L.h, lt, L, dt);
+      L.drawn = true;
+    }
+  }
+
+  branch(g, pts, x, y, a, len, w, depth, R){
+    if(depth > 4 || len < 5) return;
+    const steps = 6;
+    let cx = x, cy = y, ca = a;
+    const seg = [{x: cx, y: cy, w: w}];
+    for(let i = 0; i < steps; i++){
+      ca += (R() - 0.5) * 0.42;
+      cx += Math.cos(ca) * len / steps;
+      cy += Math.sin(ca) * len / steps;
+      seg.push({x: cx, y: cy, w: w * (1 - i / steps * 0.55)});
+    }
+    pts.push(seg);
+    const n = R() > 0.45 ? 2 : 1;
+    for(let k = 0; k < n; k++){
+      this.branch(g, pts, cx, cy, ca + (k === 0 ? -1 : 1) * (0.3 + R() * 0.5), len * (0.6 + R() * 0.18), w * 0.62, depth + 1, R);
+    }
+  }
+
+  drawBg(ctx, w, h, t, L){
+    if(!L.cache){
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const S = Math.max(w, h) * 1.8;
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(S * dpr); cv.height = Math.round(S * dpr);
+      const g = cv.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const R = rnd(97);
+      const strands = [];
+      const n = Math.max(8, Math.round(this.density / 8));
+      for(let i = 0; i < n; i++){
+        const a = (i / n) * 6.2832 + R() * 0.4;
+        this.branch(g, strands, S / 2, S / 2, a, S * 0.10, 1.5, 0, R);
+      }
+      g.lineCap = 'round';
+      for(const seg of strands){
+        g.beginPath();
+        g.moveTo(seg[0].x, seg[0].y);
+        for(let i = 1; i < seg.length; i++) g.lineTo(seg[i].x, seg[i].y);
+        g.strokeStyle = 'rgba(' + G + ',0.10)';
+        g.lineWidth = seg[0].w;
+        g.stroke();
+        const tip = seg[seg.length - 1];
+        g.fillStyle = 'rgba(' + G + ',0.16)';
+        g.beginPath();
+        g.arc(tip.x, tip.y, 1, 0, 6.2832);
+        g.fill();
+      }
+      L.cache = cv; L.S = S;
+      L.motes = [];
+      for(let i = 0; i < 24; i++) L.motes.push({a: R() * 6.2832, r: R(), s: 0.01 + R() * 0.018, sz: 0.6 + R() * 1.1});
+    }
+    ctx.clearRect(0, 0, w, h);
+    const g1 = ctx.createRadialGradient(w * 0.5, h * 0.55, 0, w * 0.5, h * 0.55, Math.max(w, h) * 0.66);
+    g1.addColorStop(0, 'rgba(' + G + ',0.045)');
+    g1.addColorStop(1, 'rgba(10,12,16,0)');
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, w, h);
+    const spin = this.ambience === 'calm' ? 0.003 : 0.008;
+    ctx.save();
+    ctx.globalAlpha = 0.5 + 0.14 * Math.sin(t / 8);
+    ctx.translate(w / 2, h * 0.52);
+    ctx.rotate(t * spin);
+    ctx.drawImage(L.cache, -L.S / 2, -L.S / 2, L.S, L.S);
+    ctx.restore();
+    const R2 = Math.max(w, h) * 0.6;
+    for(const m of L.motes){
+      const rr = (m.r + t * m.s * 0.06) % 1;
+      const x = w / 2 + R2 * rr * Math.cos(m.a + t * 0.025);
+      const y = h * 0.52 + R2 * rr * Math.sin(m.a + t * 0.025);
+      ctx.fillStyle = 'rgba(' + G + ',' + (0.3 * (1 - rr)).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(x, y, m.sz, 0, 6.2832);
+      ctx.fill();
+    }
+  }
+
+  drawHero(ctx, w, h, t, L){
+    if(!L.tree){
+      const R = rnd(11);
+      const ground = h * 0.62;
+      const n = Math.max(5, Math.min(11, Math.round(w / 150)));
+      const trunks = [];
+      for(let i = 0; i < n; i++){
+        const x = w * (0.06 + 0.88 * ((i + 0.5) / n)) + (R() - 0.5) * w * 0.03;
+        trunks.push({x: x, hgt: h * (0.16 + R() * 0.2), lean: (R() - 0.5) * 0.12, seed: R()});
+      }
+      const roots = [];
+      for(let i = 0; i < trunks.length; i++){
+        for(let k = 0; k < 3; k++){
+          const a = Math.PI * (0.15 + R() * 0.7);
+          this.branch(null, roots, trunks[i].x, ground, a, h * (0.07 + R() * 0.05), 1.2, 1, R);
+        }
+      }
+      const links = [];
+      for(let i = 0; i < trunks.length - 1; i++){
+        const A = trunks[i], B = trunks[i + 1];
+        const pts = [];
+        const steps = 14;
+        for(let s = 0; s <= steps; s++){
+          const f = s / steps;
+          pts.push({
+            x: A.x + (B.x - A.x) * f,
+            y: ground + Math.sin(f * Math.PI) * h * (0.07 + R() * 0.09) + (R() - 0.5) * 6
+          });
+        }
+        links.push(pts);
+      }
+      let total = 0;
+      for(const p of links) total += p.length;
+      L.tree = {ground: ground, trunks: trunks, roots: roots, links: links, pulses: [], nextPulse: 1.4};
+    }
+    const T = L.tree;
+    ctx.clearRect(0, 0, w, h);
+    const px = this.mx * 14, py = this.my * 8;
+    const grow = Math.min(1, t / 3.6);
+    const ease = 1 - Math.pow(1 - grow, 3);
+    ctx.save();
+    ctx.translate(px, py);
+
+    const gg = ctx.createRadialGradient(w / 2, T.ground, 0, w / 2, T.ground, Math.max(w, h) * 0.5);
+    gg.addColorStop(0, 'rgba(' + G + ',0.055)');
+    gg.addColorStop(1, 'rgba(10,12,16,0)');
+    ctx.fillStyle = gg;
+    ctx.fillRect(-40, -40, w + 80, h + 80);
+
+    ctx.lineCap = 'round';
+    for(const tr of T.trunks){
+      const hgt = tr.hgt * ease;
+      ctx.strokeStyle = 'rgba(198,194,186,0.10)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(tr.x, T.ground);
+      ctx.quadraticCurveTo(tr.x + tr.lean * hgt, T.ground - hgt * 0.6, tr.x + tr.lean * hgt * 2.2, T.ground - hgt);
+      ctx.stroke();
+      const cx = tr.x + tr.lean * hgt * 2.2, cy = T.ground - hgt;
+      const rr = 16 + tr.seed * 22;
+      for(let i = 0; i < 26; i++){
+        const a = (i * 2.399) + t * 0.03;
+        const d = rr * Math.sqrt((i + 1) / 26);
+        const al = 0.05 + 0.05 * Math.sin(t * 0.6 + i + tr.seed * 6);
+        ctx.fillStyle = 'rgba(206,202,194,' + (al * ease).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.7, 1.1, 0, 6.2832);
+        ctx.fill();
+      }
+    }
+
+    ctx.strokeStyle = 'rgba(' + G + ',0.16)';
+    for(const seg of T.roots){
+      const n = Math.max(2, Math.floor(seg.length * ease));
+      ctx.beginPath();
+      ctx.moveTo(seg[0].x, seg[0].y);
+      for(let i = 1; i < n; i++) ctx.lineTo(seg[i].x, seg[i].y);
+      ctx.lineWidth = seg[0].w * 0.8;
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(' + G + ',0.2)';
+    ctx.lineWidth = 1;
+    for(const pts of T.links){
+      const n = Math.max(2, Math.floor(pts.length * ease));
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for(let i = 1; i < n; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.stroke();
+    }
+
+    if(ease > 0.98 && this.ambience !== 'still'){
+      T.nextPulse -= 1 / 60;
+      if(T.nextPulse <= 0){
+        T.nextPulse = 1.1 + Math.random() * 1.6;
+        T.pulses.push({i: Math.floor(Math.random() * T.links.length), p: 0, dir: Math.random() > 0.5 ? 1 : -1, sp: 0.35 + Math.random() * 0.3});
+      }
+      for(let k = T.pulses.length - 1; k >= 0; k--){
+        const pu = T.pulses[k];
+        pu.p += pu.sp / 60;
+        if(pu.p >= 1){ T.pulses.splice(k, 1); continue; }
+        const pts = T.links[pu.i];
+        const f = pu.dir > 0 ? pu.p : 1 - pu.p;
+        const idx = Math.min(pts.length - 1, Math.floor(f * (pts.length - 1)));
+        const pt = pts[idx];
+        const fade = Math.sin(pu.p * Math.PI);
+        const gp = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, 16);
+        gp.addColorStop(0, 'rgba(' + G + ',' + (0.5 * fade).toFixed(3) + ')');
+        gp.addColorStop(1, 'rgba(9,11,15,0)');
+        ctx.fillStyle = gp;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 16, 0, 6.2832);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  emit(L, tree, strength){
+    if(strength < 0.14) return;
+    for(const e of L.net.edges){
+      if(e.a !== tree.i && e.b !== tree.i) continue;
+      const from = e.a === tree.i ? 'a' : 'b';
+      L.net.pulses.push({e: e, from: from, p: 0, s: strength, sp: 0.55 + Math.random() * 0.2});
+    }
+  }
+
+  drawNet(ctx, w, h, t, L, dt){
+    if(!L.net){
+      const R = rnd(23);
+      const ground = h * 0.44;
+      const n = 9;
+      const trees = [];
+      for(let i = 0; i < n; i++){
+        const x = w * (0.07 + 0.86 * (i / (n - 1)));
+        const hgt = h * (0.14 + R() * 0.14);
+        trees.push({i: i, x: x, y: ground, hgt: hgt, cy: ground - hgt, r: 13 + R() * 12, lit: 0, seed: R()});
+      }
+      const edges = [];
+      const mk = (a, b, depth) => {
+        const A = trees[a], B = trees[b];
+        const pts = [];
+        const steps = 18;
+        for(let s = 0; s <= steps; s++){
+          const f = s / steps;
+          pts.push({
+            x: A.x + (B.x - A.x) * f,
+            y: ground + Math.sin(f * Math.PI) * depth + (R() - 0.5) * 5
+          });
+        }
+        edges.push({a: a, b: b, pts: pts});
+      };
+      for(let i = 0; i < n - 1; i++) mk(i, i + 1, h * (0.10 + R() * 0.10));
+      mk(0, 4, h * 0.4); mk(4, 8, h * 0.42); mk(2, 6, h * 0.3); mk(1, 7, h * 0.5);
+      L.net = {ground: ground, trees: trees, edges: edges, pulses: [], next: 3.5};
+    }
+    const N = L.net;
+    ctx.clearRect(0, 0, w, h);
+
+    if(!this.touched){
+      N.next -= dt;
+      if(N.next <= 0){
+        N.next = 5.5;
+        const tr = N.trees[Math.floor(Math.random() * N.trees.length)];
+        tr.lit = 1;
+        this.emit(L, tr, 0.9);
+      }
+    }
+
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 1;
+    for(const e of N.edges){
+      ctx.strokeStyle = 'rgba(' + G + ',0.11)';
+      ctx.beginPath();
+      ctx.moveTo(e.pts[0].x, e.pts[0].y);
+      for(let i = 1; i < e.pts.length; i++) ctx.lineTo(e.pts[i].x, e.pts[i].y);
+      ctx.stroke();
+    }
+
+    for(let k = N.pulses.length - 1; k >= 0; k--){
+      const pu = N.pulses[k];
+      pu.p += pu.sp * dt;
+      const pts = pu.e.pts;
+      const f = pu.from === 'a' ? pu.p : 1 - pu.p;
+      const idx = Math.max(0, Math.min(pts.length - 1, Math.round(f * (pts.length - 1))));
+      const pt = pts[idx];
+      const gp = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, 22);
+      gp.addColorStop(0, 'rgba(168,199,149,' + (0.6 * pu.s).toFixed(3) + ')');
+      gp.addColorStop(1, 'rgba(9,11,15,0)');
+      ctx.fillStyle = gp;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 22, 0, 6.2832);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(200,225,180,' + (0.85 * pu.s).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 1.9, 0, 6.2832);
+      ctx.fill();
+      if(pu.p >= 1){
+        const target = N.trees[pu.from === 'a' ? pu.e.b : pu.e.a];
+        if(target.lit < pu.s) target.lit = pu.s;
+        N.pulses.splice(k, 1);
+        if(pu.s > 0.2 && N.pulses.length < 60) this.emit(L, target, pu.s * 0.55);
+      }
+    }
+
+    for(const tr of N.trees){
+      tr.lit = Math.max(0, tr.lit - dt * 0.42);
+      const lit = tr.lit;
+      const base = 0.1 + 0.5 * lit;
+      ctx.strokeStyle = 'rgba(' + (lit > 0.02 ? '168,199,149,' + (0.2 + 0.5 * lit).toFixed(3) : '198,194,186,0.13') + ')';
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(tr.x, tr.y);
+      ctx.lineTo(tr.x, tr.cy);
+      ctx.stroke();
+      if(lit > 0.02){
+        const gl = ctx.createRadialGradient(tr.x, tr.cy, 0, tr.x, tr.cy, tr.r * 2.6);
+        gl.addColorStop(0, 'rgba(' + G + ',' + (0.3 * lit).toFixed(3) + ')');
+        gl.addColorStop(1, 'rgba(9,11,15,0)');
+        ctx.fillStyle = gl;
+        ctx.beginPath();
+        ctx.arc(tr.x, tr.cy, tr.r * 2.6, 0, 6.2832);
+        ctx.fill();
+      }
+      for(let i = 0; i < 30; i++){
+        const a = i * 2.399 + t * 0.05 + tr.seed * 6;
+        const d = tr.r * Math.sqrt((i + 1) / 30);
+        const tw = 0.5 + 0.5 * Math.sin(t * 0.7 + i * 0.9 + tr.seed * 9);
+        const al = (0.09 + 0.55 * lit) * (0.6 + 0.4 * tw);
+        ctx.fillStyle = lit > 0.02
+          ? 'rgba(168,199,149,' + al.toFixed(3) + ')'
+          : 'rgba(206,202,194,' + (al * 0.75).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(tr.x + Math.cos(a) * d, tr.cy + Math.sin(a) * d * 0.72, 1.15, 0, 6.2832);
+        ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(' + G + ',' + (0.25 + 0.5 * lit).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(tr.x, tr.y, 2 + lit, 0, 6.2832);
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = 'rgba(198,194,186,0.07)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, N.ground);
+    ctx.lineTo(w, N.ground);
+    ctx.stroke();
+  }
+
+  drawLight(ctx, w, h, t, L, dt){
+    if(!L.tree){
+      const R = rnd(41);
+      const ground = h * 0.6;
+      const cx = w / 2;
+      const others = [];
+      const n = 6;
+      for(let i = 0; i < n; i++){
+        const side = i % 2 === 0 ? -1 : 1;
+        const k = Math.floor(i / 2) + 1;
+        others.push({x: cx + side * w * (0.11 + k * 0.11), hgt: h * (0.1 + R() * 0.08), lit: 0.1, seed: R()});
+      }
+      L.tree = {ground: ground, cx: cx, hgt: h * 0.34, others: others, motes: [], next: 0};
+      this.setFlow(this.flowBoth);
+    }
+    const T = L.tree;
+    ctx.clearRect(0, 0, w, h);
+    const cy = T.ground - T.hgt;
+
+    this.reserve = this.flowBoth
+      ? Math.min(1, this.reserve + dt * 0.5)
+      : Math.max(0.08, this.reserve - dt * 0.13);
+    const res = this.reserve;
+
+    const beam = ctx.createLinearGradient(T.cx, 0, T.cx, cy);
+    beam.addColorStop(0, 'rgba(' + G + ',0.14)');
+    beam.addColorStop(1, 'rgba(' + G + ',0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(T.cx - 12, 0);
+    ctx.lineTo(T.cx + 12, 0);
+    ctx.lineTo(T.cx + 76, cy + 10);
+    ctx.lineTo(T.cx - 76, cy + 10);
+    ctx.closePath();
+    ctx.fill();
+
+    T.next -= dt;
+    if(T.next <= 0){
+      T.next = 0.16;
+      T.motes.push({ph: 0, p: 0, tgt: T.others[Math.floor(Math.random() * T.others.length)], up: false});
+      if(this.flowBoth && Math.random() > 0.45){
+        T.motes.push({ph: 2, p: 0, tgt: T.others[Math.floor(Math.random() * T.others.length)], up: true});
+      }
+    }
+
+    ctx.lineCap = 'round';
+    for(const o of T.others){
+      ctx.strokeStyle = 'rgba(' + G + ',0.1)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(T.cx, T.ground);
+      ctx.quadraticCurveTo((T.cx + o.x) / 2, T.ground + h * 0.16, o.x, T.ground);
+      ctx.stroke();
+    }
+
+    for(let k = T.motes.length - 1; k >= 0; k--){
+      const m = T.motes[k];
+      m.p += dt * (m.ph === 0 ? 0.75 : 0.6);
+      let x, y, al = 0.75;
+      if(m.up){
+        const f = m.p;
+        const t1 = 1 - f;
+        x = m.tgt.x + (T.cx - m.tgt.x) * f;
+        y = T.ground + Math.sin(t1 * Math.PI) * h * 0.16;
+        al = 0.5;
+        if(m.p >= 1){ T.motes.splice(k, 1); continue; }
+      } else if(m.ph === 0){
+        x = T.cx + (m.p - 0.5) * 6;
+        y = m.p * cy;
+        if(m.p >= 1){ m.ph = 1; m.p = 0; }
+      } else if(m.ph === 1){
+        x = T.cx;
+        y = cy + (T.ground - cy) * m.p;
+        if(m.p >= 1){ m.ph = 2; m.p = 0; }
+      } else {
+        const f = m.p;
+        x = T.cx + (m.tgt.x - T.cx) * f;
+        y = T.ground + Math.sin(f * Math.PI) * h * 0.16;
+        if(m.p >= 1){
+          m.tgt.lit = Math.min(1, m.tgt.lit + 0.16);
+          T.motes.splice(k, 1);
+          continue;
+        }
+      }
+      const gp = ctx.createRadialGradient(x, y, 0, x, y, 11);
+      gp.addColorStop(0, 'rgba(190,215,170,' + (0.5 * al).toFixed(3) + ')');
+      gp.addColorStop(1, 'rgba(9,11,15,0)');
+      ctx.fillStyle = gp;
+      ctx.beginPath();
+      ctx.arc(x, y, 11, 0, 6.2832);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(210,232,192,' + al.toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(x, y, 1.5, 0, 6.2832);
+      ctx.fill();
+    }
+
+    for(const o of T.others){
+      o.lit = Math.max(0.12, o.lit - dt * 0.05);
+      const oy = T.ground - o.hgt;
+      ctx.strokeStyle = 'rgba(198,194,186,' + (0.1 + 0.14 * o.lit).toFixed(3) + ')';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(o.x, T.ground);
+      ctx.lineTo(o.x, oy);
+      ctx.stroke();
+      for(let i = 0; i < 22; i++){
+        const a = i * 2.399 + o.seed * 6 + t * 0.04;
+        const d = (11 + o.seed * 9) * Math.sqrt((i + 1) / 22);
+        ctx.fillStyle = 'rgba(168,199,149,' + (0.09 + 0.4 * o.lit).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(o.x + Math.cos(a) * d, oy + Math.sin(a) * d * 0.72, 1.05, 0, 6.2832);
+        ctx.fill();
+      }
+    }
+
+    const trunkAl = 0.12 + 0.3 * res;
+    ctx.strokeStyle = 'rgba(' + (res > 0.5 ? '168,199,149,' : '160,150,132,') + trunkAl.toFixed(3) + ')';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(T.cx, T.ground);
+    ctx.lineTo(T.cx, cy);
+    ctx.stroke();
+
+    const crownR = 34 + 14 * res;
+    const gl = ctx.createRadialGradient(T.cx, cy, 0, T.cx, cy, crownR * 2.4);
+    gl.addColorStop(0, 'rgba(' + G + ',' + (0.28 * res).toFixed(3) + ')');
+    gl.addColorStop(1, 'rgba(9,11,15,0)');
+    ctx.fillStyle = gl;
+    ctx.beginPath();
+    ctx.arc(T.cx, cy, crownR * 2.4, 0, 6.2832);
+    ctx.fill();
+    const leaves = Math.max(10, Math.round(52 * res));
+    for(let i = 0; i < 52; i++){
+      const a = i * 2.399 + t * 0.05;
+      const d = crownR * Math.sqrt((i + 1) / 52);
+      const alive = i < leaves;
+      const tw = 0.6 + 0.4 * Math.sin(t * 0.8 + i);
+      const x = T.cx + Math.cos(a) * d;
+      const y = cy + Math.sin(a) * d * 0.74 + (alive ? 0 : Math.min(h * 0.3, (1 - res) * 90 + (i % 7) * 6));
+      ctx.fillStyle = alive
+        ? 'rgba(180,210,160,' + (0.25 + 0.45 * res * tw).toFixed(3) + ')'
+        : 'rgba(150,138,118,' + (0.1 * tw).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(x, y, alive ? 1.5 : 1, 0, 6.2832);
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = 'rgba(198,194,186,0.07)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, T.ground);
+    ctx.lineTo(w, T.ground);
+    ctx.stroke();
+  }
+
+  drop(L, x, y){
+    const S = L.soil;
+    S.drops.push({x: x, y: Math.min(y, S.ground - 4), vy: 40, life: 1});
+    S.ripples.push({x: x, y: S.ground, r: 0, a: 0.5});
+    for(const f of S.fibers){
+      const d = Math.abs(f.pts[0].x - x);
+      if(d < 130) f.target = Math.min(1, f.target + 0.3 * (1 - d / 130));
+    }
+  }
+
+  drawWater(ctx, w, h, t, L, dt){
+    if(!L.soil){
+      const R = rnd(59);
+      const ground = h * 0.22;
+      const fibers = [];
+      const n = Math.max(14, Math.round(this.density / 4));
+      for(let i = 0; i < n; i++){
+        const x0 = w * (0.04 + 0.92 * ((i + R() * 0.6) / n));
+        const pts = [{x: x0, y: ground}];
+        let a = Math.PI / 2 + (R() - 0.5) * 0.7, cx = x0, cy = ground;
+        const steps = 26;
+        for(let s = 0; s < steps; s++){
+          a += (R() - 0.5) * 0.34;
+          const len = (h * 0.78) / steps;
+          cx += Math.cos(a) * len; cy += Math.sin(a) * len * 1.05;
+          pts.push({x: cx, y: cy});
+        }
+        fibers.push({pts: pts, grown: 0.16 + R() * 0.12, target: 0.16 + R() * 0.12, w: 0.7 + R() * 0.9});
+      }
+      L.soil = {ground: ground, fibers: fibers, drops: [], ripples: []};
+    }
+    const S = L.soil;
+    ctx.clearRect(0, 0, w, h);
+
+    const g = ctx.createLinearGradient(0, S.ground, 0, h);
+    g.addColorStop(0, 'rgba(20,23,29,0.9)');
+    g.addColorStop(1, 'rgba(9,11,15,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, S.ground, w, h - S.ground);
+
+    ctx.lineCap = 'round';
+    for(const f of S.fibers){
+      f.grown += (f.target - f.grown) * Math.min(1, dt * 2.2);
+      const n = Math.max(2, Math.floor(f.pts.length * f.grown));
+      ctx.beginPath();
+      ctx.moveTo(f.pts[0].x, f.pts[0].y);
+      for(let i = 1; i < n; i++) ctx.lineTo(f.pts[i].x, f.pts[i].y);
+      const wet = Math.min(1, Math.max(0, (f.grown - 0.28) / 0.6));
+      ctx.strokeStyle = 'rgba(' + G + ',' + (0.14 + 0.34 * wet).toFixed(3) + ')';
+      ctx.lineWidth = f.w;
+      ctx.stroke();
+      const tip = f.pts[Math.max(1, n - 1)];
+      ctx.fillStyle = 'rgba(168,199,149,' + (0.18 + 0.5 * wet).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(tip.x, tip.y, 1.3, 0, 6.2832);
+      ctx.fill();
+    }
+
+    for(let k = S.drops.length - 1; k >= 0; k--){
+      const d = S.drops[k];
+      d.vy += 260 * dt;
+      d.y += d.vy * dt;
+      if(d.y >= S.ground){
+        S.ripples.push({x: d.x, y: S.ground, r: 0, a: 0.45});
+        S.drops.splice(k, 1);
+        continue;
+      }
+      ctx.fillStyle = 'rgba(190,215,215,0.7)';
+      ctx.beginPath();
+      ctx.ellipse(d.x, d.y, 1.6, 3.2, 0, 0, 6.2832);
+      ctx.fill();
+    }
+    for(let k = S.ripples.length - 1; k >= 0; k--){
+      const r = S.ripples[k];
+      r.r += 90 * dt;
+      r.a -= dt * 0.7;
+      if(r.a <= 0){ S.ripples.splice(k, 1); continue; }
+      ctx.strokeStyle = 'rgba(' + G + ',' + r.a.toFixed(3) + ')';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(r.x, r.y, r.r, r.r * 0.22, 0, 0, 6.2832);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = 'rgba(198,194,186,0.08)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, S.ground);
+    ctx.lineTo(w, S.ground);
+    ctx.stroke();
+  }
+}
 </script>
 </body>
 </html>
